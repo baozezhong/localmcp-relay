@@ -5,7 +5,7 @@ interface Env { RELAY: DurableObjectNamespace; MCP_TOKEN_HASH?: string; AGENT_TO
 const CODE_TTL_MS = 5 * 60 * 1000;
 const ACCESS_TTL_S = 24 * 60 * 60;
 const REFRESH_TTL_MS = 30 * 24 * 60 * 60 * 1000;
-const CSRF_TTL_MS = 10 * 60 * 1000;
+const CSRF_TTL_MS = 60 * 60 * 1000;
 
 const json = (data: unknown, status = 200, extraHeaders?: Record<string, string>) =>
   Response.json(data, { status, headers: { 'Cache-Control': 'no-store', ...extraHeaders } });
@@ -326,7 +326,6 @@ export class McpRelay {
         return new Response('Invalid authorization request', { status: 400 });
       }
       const csrfExp = await this.ctx.storage.get<number>(`oauth:csrf:${csrf}`);
-      await this.ctx.storage.delete(`oauth:csrf:${csrf}`);
       if (!csrfExp || csrfExp <= Date.now()) return new Response('Authorization form expired; please retry', { status: 400 });
 
       if (!await authorized(submittedToken, mcpHash)) {
