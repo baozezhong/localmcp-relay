@@ -157,10 +157,10 @@ export default {
     if (oauthMatch) {
       const [, deviceId, action] = oauthMatch;
       const reqOrigin = request.headers.get('Origin');
-      if (action === 'authorize' && request.method === 'POST' && reqOrigin && reqOrigin !== url.origin) {
+      if (action === 'authorize' && request.method === 'POST' && reqOrigin && reqOrigin !== url.origin && !url.pathname.startsWith('/mcp/')) {
         return json({ error: 'Origin not allowed' }, 403);
       }
-      if (action !== 'authorize' && reqOrigin) return json({ error: 'Origin not allowed' }, 403);
+      if (action !== 'authorize' && reqOrigin && !url.pathname.startsWith('/mcp/')) return json({ error: 'Origin not allowed' }, 403);
       const internal = new URL(`https://relay.internal/oauth/${action}`);
       internal.search = url.search;
       const headers = new Headers();
@@ -171,7 +171,7 @@ export default {
       return relay(env, deviceId).fetch(new Request(internal.href, { method: request.method, headers, body, redirect: 'manual' }));
     }
 
-    if (request.headers.has('Origin')) return json({ error: 'Origin not allowed' }, 403);
+    if (request.headers.has('Origin') && !url.pathname.startsWith('/mcp/')) return json({ error: 'Origin not allowed' }, 403);
 
     if (url.pathname === '/register' && request.method === 'POST') {
       const deviceId = crypto.randomUUID(), agentToken = randomHex(), mcpToken = randomHex();
